@@ -1,17 +1,11 @@
 Summary:	C library for parsing command line parameters
 Name:		popt
-Version:	1.16
-Release:	14%{?dist}
+Version:	1.18
+Release:	1%{?dist}
 License:	MIT
 Group:		System Environment/Libraries
-URL:		http://www.rpm5.org/
-Source:		http://www.rpm5.org/files/%{name}/%{name}-%{version}.tar.gz
-Patch0:		popt-1.16-pkgconfig.patch
-Patch1:		popt-1.16-execfail.patch
-Patch2:		popt-1.16-man-page.patch
-Patch3:		popt-1.16-help.patch
-Patch4:		popt-1.16-nextarg-memleak.patch
-Patch5:		popt-1.16-glob-error.patch
+URL:		https://github.com/rpm-software-management/popt/
+Source:		http://ftp.rpm.org/popt/releases/popt-1.x/popt-%{version}.tar.gz
 BuildRequires:	gcc gettext
 
 %description
@@ -44,41 +38,19 @@ The popt-static package includes static libraries of the popt library.
 Install it if you need to link statically with libpopt.
 
 %prep
-%setup -q
-%patch0 -p1 -b .pkgconfig
-%patch1 -p1 -b .execfail
-%patch2 -p1 -b .man-page
-%patch3 -p1 -b .help
-%patch4 -p1 -b .nextarg-memleak
-%patch5 -p1 -b .glob-error
+%autosetup
 
 %build
-%if 0%{?fedora} < 17 && 0%{?rhel} < 7
-%configure --libdir=/%{_lib}
-%else
 %configure
-%endif
-make %{?_smp_mflags}
+%make_build
 
 %install
-rm -rf $RPM_BUILD_ROOT
-make DESTDIR=$RPM_BUILD_ROOT install
-
-%if 0%{?fedora} < 17 && 0%{?rhel} < 7
-# Move libpopt.{so,a} to %{_libdir}
-rm -f $RPM_BUILD_ROOT/%{_lib}/libpopt.{la,so}
-pushd $RPM_BUILD_ROOT/%{_lib}
-mkdir -p $RPM_BUILD_ROOT%{_libdir}
-ln -sf ../../%{_lib}/$(ls libpopt.so.?.?.?) $RPM_BUILD_ROOT%{_libdir}/libpopt.so
-popd
-mv -f $RPM_BUILD_ROOT/%{_lib}/libpopt.a $RPM_BUILD_ROOT%{_libdir}/libpopt.a
-mv -f $RPM_BUILD_ROOT/%{_lib}/pkgconfig $RPM_BUILD_ROOT%{_libdir}/pkgconfig
-%else
-rm -f $RPM_BUILD_ROOT/%{_libdir}/libpopt.la
-%endif
+%make_install
 
 # Multiple popt configurations are possible
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/popt.d
+
+rm -f $RPM_BUILD_ROOT/%{_libdir}/libpopt.la
 
 %find_lang %{name}
 
@@ -91,11 +63,7 @@ make check
 %license COPYING
 %doc CHANGES
 %{_sysconfdir}/popt.d
-%if 0%{?fedora} < 17 && 0%{?rhel} < 7
-/%{_lib}/libpopt.so.*
-%else
 %{_libdir}/libpopt.so.*
-%endif
 
 %files devel
 %doc README
@@ -108,6 +76,11 @@ make check
 %{_libdir}/libpopt.a
 
 %changelog
+* Thu Jan 07 2021 Panu Matilainen <pmatilai@redhat.com> - 1.18-1
+- Rebase to popt 1.18 (https://github.com/rpm-software-management/popt/releases/tag/popt-1.18-release)
+- Update URLs to rebooted upstream
+- Clean up ancient cruft from spec, use modern build macros
+
 * Fri Feb 09 2018 Fedora Release Engineering <releng@fedoraproject.org> - 1.16-14
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_28_Mass_Rebuild
 
